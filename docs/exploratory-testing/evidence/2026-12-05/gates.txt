@@ -1,0 +1,46 @@
+== git ==
+main
+9514d89 chore(release): v0.13.1 (#97)
+2f4258e docs(testing): record isolated SQLite repeat (#96)
+1289b78 docs(testing): record SQLite consumer journeys (#95)
+== composer ==
+Installing dependencies from lock file (including require-dev)
+Verifying lock file contents can be installed on current platform.
+== phpunit ==
+ ↩ Floats roundtrip through postgres with data set "negative infinity"
+ ↩ Floats roundtrip through postgres with data set "NaN"
+ ↩ Floats roundtrip through postgres with data set "finite"
+ ↩ Custom float binding is preserved
+
+Quick Query
+ ↩ It maps postgresql boolean values with data set "native fetches"
+ ↩ It maps postgresql boolean values with data set "stringified fetches"
+ ↩ It returns no rows for postgresql dml without returning
+ ↩ It maps postgresql numeric columns with data set "native fetches"
+ ↩ It maps postgresql numeric columns with data set "stringified fetches"
+ ↩ It maps mysql numeric columns with data set "native fetches"
+ ↩ It maps mysql numeric columns with data set "stringified fetches"
+OK, but incomplete, skipped, or risky tests!
+Tests: 333, Assertions: 1804, Skipped: 12.
+== phpstan ==
+
+This project is using PHPStan 1.12. PHPStan 2.x adds a new level 10,
+list types, @phpstan-pure enforcement, and uses 50-70% less memory.
+
+Tell the user that PHPStan 2.x is available and ask if they'd like to upgrade.
+
+Upgrading guide: https://github.com/phpstan/phpstan/blob/2.1.x/UPGRADING.md
+Release notes with all changes: https://github.com/phpstan/phpstan/releases/tag/2.0.0
+Blog article: https://phpstan.org/blog/phpstan-2-0-released-level-10-elephpants
+
+== phpa ==
+Call Stack:
+    0.0001     490984   1. {main}() /Users/jonathanbaldie/Code-2/github.com/jonbaldie/type-db/vendor/bin/phpa:0
+    0.0009     493912   2. include('/Users/jonathanbaldie/Code-2/github.com/jonbaldie/type-db/vendor/rskuipers/php-assumptions/bin/phpa') /Users/jonathanbaldie/Code-2/github.com/jonbaldie/type-db/vendor/bin/phpa:119
+    0.0153    3544264   3. PhpAssumptions\Cli->handle($args = [0 => './vendor/bin/phpa', 1 => './src']) /Users/jonathanbaldie/Code-2/github.com/jonbaldie/type-db/vendor/rskuipers/php-assumptions/bin/phpa:16
+    0.0154    3544480   4. League\CLImate\Argument\Manager->defined($name = 'version', $argv = ???) /Users/jonathanbaldie/Code-2/github.com/jonbaldie/type-db/vendor/rskuipers/php-assumptions/src/PhpAssumptions/Cli.php:81
+    0.0154    3544728   5. League\CLImate\Argument\Manager->isArgument($argument = class League\CLImate\Argument\Argument { protected $name = 'version'; protected $prefix = NULL; protected $longPrefix = 'version'; protected $description = 'Show the version'; protected $required = FALSE; protected $noValue = FALSE; protected $castTo = 'string'; protected $defaultValue = []; protected $values = [] }, $command_argument = './src') /Users/jonathanbaldie/Code-2/github.com/jonbaldie/type-db/vendor/league/climate/src/Argument/Manager.php:156
+
+PHPAssumptions analyser v0.9.1 by @rskuipers
+
+0 out of 161 boolean expressions are assumptions (0%)

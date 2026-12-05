@@ -1,0 +1,36 @@
+PASS SILENT bad table throws RuntimeException
+    msg: Failed to prepare query [HY000/1]: no such table: no_such_table. SQL: select * from no_such_table
+PASS SILENT dup PK throws RuntimeException
+    msg: Failed to execute query [23000/19]: UNIQUE constraint failed: t.id. SQL: insert into t values (?,?)
+PASS SILENT dup PK leaves 1 row
+PASS EXC bad table throws PDOException
+PASS EXC dup PK throws PDOException
+PASS NULL_TO_STRING null stays SqlNull
+PASS NULL_TO_STRING empty string stays SqlString
+PASS NULL_TO_STRING attr restored
+  STRINGIFY table cols => [{"i":"TypeDb\\SqlValue\\SqlInteger(42)","r":"TypeDb\\SqlValue\\SqlFloat(1.5)","t":"TypeDb\\SqlValue\\SqlString('hi')"}]
+PASS STRINGIFY table i is SqlInteger
+PASS STRINGIFY table r is SqlFloat
+  STRINGIFY expr cols => [{"i":"TypeDb\\SqlValue\\SqlInteger(1)","r":"TypeDb\\SqlValue\\SqlFloat(1.5)"}]
+PASS STRINGIFY expr 1 is SqlInteger
+PASS STRINGIFY expr 1.5 is SqlFloat
+  CASE_UPPER float param => [{"V":"TypeDb\\SqlValue\\SqlFloat(2.5)"}]
+PASS CASE_UPPER key is V upper (no leak)
+PASS CASE_UPPER float value
+PASS misuse mixed keys throws InvalidArgumentException
+PASS misuse positional values + named ph throws InvalidArgumentException
+PASS misuse named values + positional ph throws InvalidArgumentException
+PASS misuse named @-prefixed key throws InvalidArgumentException
+PASS misuse named $-prefixed key throws InvalidArgumentException
+OBS extra values threw PDOException: SQLSTATE[HY000]: General error: 25 column index out of range
+OBS missing value => [{"v":1,"w":null}]
+OBS named no values => [{"v":{}}]
+PASS ? inside string literal ignored, float binds
+PASS ? inside block comment ignored
+PASS ? inside line comment (LF) ignored
+OBS CR-comment (#98) => SqlString (matches #98)
+PASS reused ?1 float both SqlFloat
+PASS repeated :x float both SqlFloat
+OBS multi-stmt => [{"a":1}]
+OBS empty SQL threw ValueError: PDO::prepare(): Argument #1 ($query) must not be empty
+J3 ALL PASS

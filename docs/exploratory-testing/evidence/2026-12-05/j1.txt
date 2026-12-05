@@ -1,0 +1,23 @@
+PASS insert returns [] (DML no result cols)
+PASS README select 2 rows
+PASS README row0 id SqlInteger 1
+PASS README row0 value SqlString bar
+  row: {"id":"TypeDb\\SqlValue\\SqlInteger(10)","name":"TypeDb\\SqlValue\\SqlString('widget')","price":"TypeDb\\SqlValue\\SqlFloat(2.5)","note":"TypeDb\\SqlValue\\SqlNull(NULL)","tid":"TypeDb\\SqlValue\\SqlString('integer')","tname":"TypeDb\\SqlValue\\SqlString('text')","tprice":"TypeDb\\SqlValue\\SqlString('real')","tnote":"TypeDb\\SqlValue\\SqlString('null')"}
+  row: {"id":"TypeDb\\SqlValue\\SqlInteger(11)","name":"TypeDb\\SqlValue\\SqlString('')","price":"TypeDb\\SqlValue\\SqlFloat(0.1)","note":"TypeDb\\SqlValue\\SqlString('hi')","tid":"TypeDb\\SqlValue\\SqlString('integer')","tname":"TypeDb\\SqlValue\\SqlString('text')","tprice":"TypeDb\\SqlValue\\SqlString('real')","tnote":"TypeDb\\SqlValue\\SqlString('text')"}
+PASS price 2.5 SqlFloat
+PASS price 0.1 SqlFloat
+PASS NULL note is SqlNull
+PASS empty string is SqlString "" not null
+PASS typeof price real
+PASS named float returns SqlFloat
+PASS named without colon prefix binds
+PASS numbered ?2/?1 order
+PASS UPDATE...RETURNING returns row with SqlFloat 3.5
+PASS DELETE...RETURNING returns id 11
+PASS count after delete =1
+PASS empty result = []
+PASS no-param select types
+PASS duplicate cols throws RuntimeException
+PASS reopen: 1 row price 3.5 persists
+PASS reopen: type_db_ft intact
+J1 ALL PASS

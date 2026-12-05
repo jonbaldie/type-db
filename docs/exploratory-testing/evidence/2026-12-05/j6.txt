@@ -1,0 +1,22 @@
+unaliased ? float keys=["?"] vals={"?":"TypeDb\\SqlValue\\SqlFloat(1.5)"}
+unaliased ? int keys=["?"] vals={"?":"TypeDb\\SqlValue\\SqlInteger(1)"}
+unaliased :x float keys=[":x"] vals={":x":"TypeDb\\SqlValue\\SqlFloat(1.5)"}
+expr ?*2 float keys=["? * 2"] vals={"? * 2":"TypeDb\\SqlValue\\SqlFloat(3.0)"}
+expr -? float keys=["-?"] vals={"-?":"TypeDb\\SqlValue\\SqlFloat(-1.5)"}
+expr coalesce float keys=["coalesce(?, 0.0)"] vals={"coalesce(?, 0.0)":"TypeDb\\SqlValue\\SqlFloat(1.5)"}
+IN list floats keys=["n"] vals={"n":"TypeDb\\SqlValue\\SqlInteger(1)"}
+unicode alias keys=["caf\u00e9 col"] vals={"caf\u00e9 col":"TypeDb\\SqlValue\\SqlInteger(1)"}
+true literal keys=["v"] vals={"v":"TypeDb\\SqlValue\\SqlInteger(1)"}
+false literal keys=["v"] vals={"v":"TypeDb\\SqlValue\\SqlInteger(0)"}
+json extract keys=["v"] vals={"v":"TypeDb\\SqlValue\\SqlInteger(42)"}
+date fn keys=["v"] vals={"v":"TypeDb\\SqlValue\\SqlString('2024-01-02')"}
+CASE_UPPER unaliased ? float keys=["?"] vals={"?":"TypeDb\\SqlValue\\SqlFloat(1.5)"}
+CASE_UPPER unaliased :x float keys=[":X"] vals={":X":"TypeDb\\SqlValue\\SqlFloat(1.5)"}
+OBS join dup id threw RuntimeException: Failed to interpret query [HY000/unknown]: Duplicate column names in result set: id. SQL: select a.id, b.id from a join b on a.id=b.id
+OBS #99 run1 returned 1 row(s)
+OBS #99 run2 returned 1 row(s)
+OBS #99 run3 returned 1 row(s)
+OBS #98 run1 v=TypeDb\SqlValue\SqlString '1.5'
+OBS #98 run2 v=TypeDb\SqlValue\SqlString '1.5'
+OBS #98 run3 v=TypeDb\SqlValue\SqlString '1.5'
+OBS 50 float params first=0.5 last=49.5 allFloat=yes

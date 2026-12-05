@@ -1,0 +1,30 @@
+OBS CASE_UPPER a/A threw RuntimeException: Failed to interpret query [HY000/unknown]: Duplicate column names in result set: A. SQL: select 1 as a, 2 as A
+OBS no-CASE a/A => keys=["a","A"]
+OBS CASE_LOWER a/A threw RuntimeException: Failed to interpret query [HY000/unknown]: Duplicate column names in result set: a. SQL: select 1 as a, 2 as A
+OBS no-CASE a/A => keys=["a","A"]
+OBS STRINGIFY declared => {"i":"TypeDb\\SqlValue\\SqlInteger(42)","r":"TypeDb\\SqlValue\\SqlFloat(1.5)","n":"TypeDb\\SqlValue\\SqlInteger(42)","dec":"TypeDb\\SqlValue\\SqlFloat(1.5)","b":"TypeDb\\SqlValue\\SqlInteger(1)","dt":"TypeDb\\SqlValue\\SqlString('2024-01-02 03:04:05')","bl":"TypeDb\\SqlValue\\SqlString('' . \"\\0\" . '\ufffd')"}
+  meta i: native='integer' decl='INTEGER'
+  meta r: native='double' decl='REAL'
+  meta n: native='integer' decl='numeric(10,2)'
+  meta dec: native='double' decl='decimal(10,2)'
+  meta b: native='integer' decl='boolean'
+  meta dt: native='string' decl='datetime'
+  meta bl: native='string' decl='BLOB'
+  raw row: {"i":"42","r":"1.5","n":"42","dec":"1.5","b":"1","dt":"2024-01-02 03:04:05","bl":"\u0000\ufffd"}
+OBS ini precision=2 hi-prec bit-identical? yes got=1.2
+OBS ini precision=17 hi-prec bit-identical? yes got=1.2345678901234567
+PASS PDO tx rollBack discards quickQuery insert
+PASS PDO tx commit keeps insert
+OBS quickQuery BEGIN => [] inTx=yes
+OBS after quickQuery BEGIN+insert+ROLLBACK count=1
+PASS ? in double-quoted ident ignored
+PASS escaped-quote literal ? ignored
+OBS unterminated string threw PDOException: SQLSTATE[HY000]: General error: 1 unrecognized token: "'unterminated ?, ? as v"
+OBS unterminated comment threw PDOException: SQLSTATE[HY000]: General error: 1 incomplete input
+OBS named case mismatch threw PDOException: SQLSTATE[HY000]: General error: 25 column index out of range
+OBS select 1,2 unaliased => [{"1":{"value":1},"2":{"value":2}}]
+OBS NUL string => TypeDb\SqlValue\SqlString('a' . "\0" . 'b') len=3
+PASS quick_query() function form works
+OBS PRAGMA set => []
+OBS PRAGMA get => [{"user_version":"TypeDb\\SqlValue\\SqlInteger(5)"}]
+J4 ALL PASS

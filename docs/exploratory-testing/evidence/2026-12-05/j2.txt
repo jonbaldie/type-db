@@ -1,0 +1,39 @@
+PASS to_sql string
+PASS to_sql float
+PASS to_sql int
+PASS to_sql null
+PASS to_sql empty string
+PASS to_sql unicode
+PASS to_sql quotes
+PASS direct SqlString
+PASS direct SqlFloat
+PASS direct SqlInteger
+PASS direct SqlNull no value prop
+PASS to_sql(bool true) throws TypeError
+PASS to_sql(bool false) throws TypeError
+PASS from_sql(marker) throws InvalidArgumentException
+PASS from_sql(full custom) works
+  int 0 => TypeDb\SqlValue\SqlInteger(0) typeof=integer
+  int max => TypeDb\SqlValue\SqlInteger(9223372036854775807) typeof=integer
+  int min => TypeDb\SqlValue\SqlInteger(-9223372036854775807-1) typeof=integer
+  float 0.1 => TypeDb\SqlValue\SqlFloat(0.1) typeof=real
+  float hi-prec => TypeDb\SqlValue\SqlFloat(1.2345678901234567) typeof=real
+  float -2.5 => TypeDb\SqlValue\SqlFloat(-2.5) typeof=real
+  float 1e20 => TypeDb\SqlValue\SqlFloat(1.0E+20) typeof=real
+  str num => TypeDb\SqlValue\SqlString('42') typeof=text
+  str empty => TypeDb\SqlValue\SqlString('') typeof=text
+  null => TypeDb\SqlValue\SqlNull(NULL) typeof=null
+PASS PHP_INT_MAX round-trip int
+PASS hi-prec float bit-identical
+PASS string "42" stays SqlString
+PASS null stays SqlNull
+PASS INF round-trip SqlFloat INF
+PASS -INF round-trip
+PASS NAN throws InvalidArgumentException
+OBS -0.0 readback sign preserved? yes value=-0.0
+  blob x'00ff10' => TypeDb\SqlValue\SqlString('' . "\0" . 'ÿ')
+PASS blob reads back as SqlString bytes
+PASS full custom SqlValue binds as string
+PASS marker in query throws InvalidArgumentException
+PASS typed table readback
+J2 ALL PASS
