@@ -110,7 +110,9 @@ final class SqlRewriter
                 while ($index < $length) {
                     $line_character = substr($sql, $index, 1);
 
-                    if ($line_character === "\r" || $line_character === "\n") {
+                    // SQLite ends a -- comment only at a line feed; a carriage
+                    // return inside it is comment content, not a boundary.
+                    if ($line_character === "\n") {
                         break;
                     }
 

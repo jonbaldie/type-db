@@ -61,4 +61,30 @@ class BindingStyleTest extends \PHPUnit\Framework\TestCase
             \TypeDb\quick_query($connection, 'select :a as value /* ? */', ['a' => \TypeDb\to_sql(1.5)])
         );
     }
+
+    public function test_it_ignores_placeholders_after_carriage_return_inside_line_comments(): void
+    {
+        $connection = new \TypeDb\Connection(new \PDO('sqlite::memory:'));
+        // SQLite ends a -- comment only at a line feed, so the placeholder after
+        // a carriage return inside the comment is still comment text.
+        $this->assertEquals(
+            [['v' => new \TypeDb\SqlValue\SqlFloat(1.5)]],
+            \TypeDb\quick_query($connection, "select -- ignored\r?\n? as v", [\TypeDb\to_sql(1.5)])
+        );
+        // A named placeholder after the carriage return must not count as a style.
+        $this->assertEquals(
+            [['v' => new \TypeDb\SqlValue\SqlFloat(1.5)]],
+            \TypeDb\quick_query($connection, "select -- ignored\r:f\n? as v", [\TypeDb\to_sql(1.5)])
+        );
+        // CRLF line endings still end the comment at the line feed.
+        $this->assertEquals(
+            [['v' => new \TypeDb\SqlValue\SqlFloat(2.5)]],
+            \TypeDb\quick_query($connection, "select -- comment\r\n? as v", [\TypeDb\to_sql(2.5)])
+        );
+        // A comment running to end-of-SQL without a line feed still swallows its placeholder.
+        $this->assertEquals(
+            [['v' => new \TypeDb\SqlValue\SqlFloat(3.5)]],
+            \TypeDb\quick_query($connection, "select ? as v -- ignored\r?", [\TypeDb\to_sql(3.5)])
+        );
+    }
 }
