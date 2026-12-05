@@ -720,6 +720,66 @@ class QuickQueryTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      */
+    public function it_throws_when_fetch_fails_in_silent_mode()
+    {
+        try {
+            $pdo = new \PDO('sqlite::memory:');
+        } catch (\PDOException $error) {
+            $this->markTestSkipped($error->getMessage());
+        }
+
+        $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_SILENT);
+
+        $connection = new \TypeDb\Connection($pdo);
+
+        try {
+            \TypeDb\quick_query(
+                $connection,
+                'select 1 as v union all select abs(-9223372036854775808)'
+            );
+
+            $this->fail('Expected quick_query() to throw when fetching fails in silent mode.');
+        } catch (\RuntimeException $error) {
+            $message = $error->getMessage();
+
+            $this->assertStringContainsString('Failed to fetch query [HY000/1]: ', $message);
+            $this->assertStringContainsString('integer overflow', $message);
+            $this->assertStringContainsString('. SQL: select 1 as v union all select abs(-9223372036854775808)', $message);
+        }
+    }
+
+    /**
+     * @test
+     */
+    public function it_returns_the_full_result_for_a_normal_query_in_silent_mode()
+    {
+        try {
+            $pdo = new \PDO('sqlite::memory:');
+        } catch (\PDOException $error) {
+            $this->markTestSkipped($error->getMessage());
+        }
+
+        $pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_SILENT);
+
+        $connection = new \TypeDb\Connection($pdo);
+
+        $this->assertEquals(
+            [['id' => new \TypeDb\SqlValue\SqlInteger(1)]],
+            $connection->quickQuery('select 1 as id')
+        );
+
+        $this->assertEquals(
+            [
+                ['v' => new \TypeDb\SqlValue\SqlInteger(1)],
+                ['v' => new \TypeDb\SqlValue\SqlInteger(2)],
+            ],
+            $connection->quickQuery('select 1 as v union all select 2')
+        );
+    }
+
+    /**
+     * @test
+     */
     public function it_throws_when_selected_columns_share_a_name()
     {
         try {

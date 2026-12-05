@@ -27,7 +27,7 @@ final class RowHydrator
     public function __construct(
         private readonly PDOStatement $statement,
         private readonly \Closure $normalizeColumnName,
-        ?string $sql = null,
+        private readonly ?string $sql = null,
     ) {
         $seen = [];
         $duplicates = [];
@@ -75,6 +75,19 @@ final class RowHydrator
 
         while (is_array($row = $this->statement->fetch(PDO::FETCH_ASSOC))) {
             $rows[] = $this->hydrate($row);
+        }
+
+        // fetch() returns false both at end-of-results and on failure. Under
+        // PDO::ERRMODE_SILENT a failed fetch sets the statement's error state
+        // instead of throwing, so distinguish the two after the loop and fail
+        // rather than returning the rows collected so far as a complete result.
+        $sqlState = $this->statement->errorInfo()[0] ?? null;
+        if (is_string($sqlState)) {
+            if ($sqlState === '00000') {
+                return $rows;
+            }
+
+            throw_query_failure($this->statement, 'fetch', $this->sql ?? $this->statement->queryString);
         }
 
         return $rows;

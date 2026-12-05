@@ -101,6 +101,41 @@ class RowHydratorTest extends \PHPUnit\Framework\TestCase
     /**
      * @test
      */
+    public function it_throws_when_fetch_fails_in_silent_mode()
+    {
+        $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_SILENT);
+        $statement = $this->execute('select 1 as v union all select abs(-9223372036854775808)');
+
+        try {
+            (new RowHydrator($statement, self::identity(), 'select 1 as v union all select abs(-9223372036854775808)'))->fetchAll();
+
+            $this->fail('Expected RowHydrator to throw when fetching fails in silent mode.');
+        } catch (\RuntimeException $error) {
+            $message = $error->getMessage();
+
+            $this->assertStringContainsString('Failed to fetch query [HY000/1]: ', $message);
+            $this->assertStringContainsString('integer overflow', $message);
+            $this->assertStringContainsString('. SQL: select 1 as v union all select abs(-9223372036854775808)', $message);
+        }
+    }
+
+    /**
+     * @test
+     */
+    public function it_returns_the_full_result_for_a_normal_query_in_silent_mode()
+    {
+        $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_SILENT);
+        $statement = $this->execute('select 1 as v union all select 2');
+
+        $this->assertEquals(
+            [['v' => new SqlInteger(1)], ['v' => new SqlInteger(2)]],
+            (new RowHydrator($statement, self::identity()))->fetchAll()
+        );
+    }
+
+    /**
+     * @test
+     */
     public function it_returns_no_rows_for_an_empty_result_set()
     {
         $statement = $this->execute('select 1 as id where 0');
