@@ -103,8 +103,14 @@ class RowHydratorTest extends \PHPUnit\Framework\TestCase
      */
     public function it_throws_when_fetch_fails_in_silent_mode()
     {
-        $this->pdo->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_SILENT);
-        $statement = $this->execute('select 1 as v union all select abs(-9223372036854775808)');
+        // Mocked so the failure deterministically happens while fetching, on
+        // every SQLite version: some versions surface this overflow at
+        // execute() instead (already covered by the quick-query test).
+        $statement = $this->createMock(\PDOStatement::class);
+        $statement->method('columnCount')->willReturn(1);
+        $statement->method('getColumnMeta')->willReturn(['name' => 'v']);
+        $statement->method('fetch')->willReturnOnConsecutiveCalls(['v' => 1], false);
+        $statement->method('errorInfo')->willReturn(['HY000', 1, 'integer overflow']);
 
         try {
             (new RowHydrator($statement, self::identity(), 'select 1 as v union all select abs(-9223372036854775808)'))->fetchAll();

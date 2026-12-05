@@ -742,7 +742,11 @@ class QuickQueryTest extends \PHPUnit\Framework\TestCase
         } catch (\RuntimeException $error) {
             $message = $error->getMessage();
 
-            $this->assertStringContainsString('Failed to fetch query [HY000/1]: ', $message);
+            // Which stage reports the overflow depends on the SQLite version:
+            // newer versions surface it on the second fetch(), older ones at
+            // execute(). Either way it must throw with the driver error, never
+            // return the first row as a complete result.
+            $this->assertMatchesRegularExpression('/Failed to (fetch|execute) query \[HY000\/1\]: /', $message);
             $this->assertStringContainsString('integer overflow', $message);
             $this->assertStringContainsString('. SQL: select 1 as v union all select abs(-9223372036854775808)', $message);
         }
